@@ -20,7 +20,7 @@ Sigue estos pasos para poner en marcha la aplicación:
 
 1.  **Clonar el repositorio**:
     ```bash
-    git clone <url-del-repositorio>
+    git clone [<url-del-repositorio>](https://github.com/usapanda/BonitosYGorditosFront.git)
     cd BonitosYgorditosShop
     ```
 2.  **Instalar dependencias**:
