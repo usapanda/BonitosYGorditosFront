@@ -1,0 +1,36 @@
+<app-header></app-header>
+
+<main class="landing-container">
+    <div class="container">
+        <div class="products-grid">
+            @for (product of products(); track product.id) {
+            <app-product-card [product]="product"></app-product-card>
+            }
+        </div>
+
+        @if (isLoading()) {
+        <div class="loading-container">
+            <div class="spinner"></div>
+            <p>Loading more products...</p>
+        </div>
+        }
+
+        @if (!hasMore() && products().length > 0) {
+        <div class="end-message">
+            <p>You've reached the end! 🎉</p>
+        </div>
+        }
+
+        @if (products().length === 0 && !isLoading()) {
+        <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <h2>No products found</h2>
+            <p>Try adjusting your search query</p>
+        </div>
+        }
+    </div>
+</main>

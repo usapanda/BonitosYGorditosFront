@@ -1,0 +1,196 @@
+<app-header></app-header>
+
+<main class="admin-container">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="page-title">Product Management</h1>
+            <button class="create-btn" (click)="createProduct()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" />
+                </svg>
+                Create New Product
+            </button>
+        </div>
+
+        @if (isLoading()) {
+        <div class="loading-container">
+            <div class="spinner"></div>
+            <p>Loading products...</p>
+        </div>
+        }
+
+        @if (!isLoading() && products().length > 0) {
+        <div class="table-container">
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (product of products(); track product.id) {
+                    <tr>
+                        <td class="product-name">{{ product.name }}</td>
+                        <td class="product-description">{{ product.description }}</td>
+                        <td class="product-price">${{ product.price.toFixed(2) }}</td>
+                        <td class="product-stock">
+                            <span class="stock-badge" [class.low-stock]="product.stock < 10">
+                                {{ product.stock }}
+                            </span>
+                        </td>
+                        <td class="actions">
+                            <button class="action-btn edit-btn" (click)="editProduct(product.id)">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                                </svg>
+                                Edit
+                            </button>
+                            <button class="action-btn delete-btn" (click)="deleteProduct(product.id)">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M3 6h18" />
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                </svg>
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+
+        @if (!isLoading() && products().length === 0) {
+        <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3h18v18H3z" />
+                <path d="M3 9h18" />
+                <path d="M9 21V9" />
+            </svg>
+            <h2>No products yet</h2>
+            <p>Create your first product to get started!</p>
+        </div>
+        }
+
+        <!-- Sales Summary Section -->
+        <section class="admin-section">
+            <div class="section-header">
+                <h2 class="section-title">Sales Summary</h2>
+                <div class="filter-controls">
+                    <div class="date-group">
+                        <label>From:</label>
+                        <input type="date" [ngModel]="summaryStartDate()"
+                            (ngModelChange)="summaryStartDate.set($event); loadSalesSummary()">
+                    </div>
+                    <div class="date-group">
+                        <label>To:</label>
+                        <input type="date" [ngModel]="summaryEndDate()"
+                            (ngModelChange)="summaryEndDate.set($event); loadSalesSummary()">
+                    </div>
+                </div>
+            </div>
+
+            @if (isSummaryLoading()) {
+            <div class="loading-container tiny">
+                <div class="spinner small"></div>
+            </div>
+            } @else if (salesSummary().length > 0) {
+            <div class="table-container secondary">
+                <table class="summary-table">
+                    <thead>
+                        <tr>
+                            <th>Product SKU</th>
+                            <th>Name</th>
+                            <th>Quantity Sold</th>
+                            <th>Total Sales</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (item of salesSummary(); track $index) {
+                        <tr>
+                            <td>{{ item.productId }}</td>
+                            <td class="product-name">{{ item.PRODUCT_NAME }}</td>
+                            <td>{{ item.TOTAL_QUANTITY_SOLD }}</td>
+                            <td class="product-price">${{ item.TOTAL_AMOUNT_GENERATED.toFixed(2) }}</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            } @else {
+            <div class="empty-state minimal">
+                <p>No sales found for this period</p>
+            </div>
+            }
+        </section>
+
+        <!-- Record Sale Section -->
+        <section class="admin-section">
+            <h2 class="section-title">Record New Sale (SP)</h2>
+            <div class="form-container-compact">
+                <form [formGroup]="saleForm" (ngSubmit)="onRecordSale()" class="compact-form">
+                    <div class="compact-row">
+                        <div class="form-group">
+                            <label>Invoice #</label>
+                            <input type="text" formControlName="invoiceNumber" placeholder="INV-001">
+                        </div>
+                        <div class="form-group">
+                            <label>Customer</label>
+                            <input type="text" formControlName="customer" placeholder="Customer name">
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select formControlName="status">
+                                <option value="COMPLETED">Completed</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="CANCELLED">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="compact-row">
+                        <div class="form-group">
+                            <label>Product</label>
+                            <select formControlName="productId">
+                                <option [ngValue]="null">Select product</option>
+                                @for (p of products(); track p.id) {
+                                <option [ngValue]="p.id">{{ p.name }} (Stock: {{ p.stock }})</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" formControlName="quantity" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <input type="text" formControlName="notes" placeholder="Optional notes">
+                        </div>
+                    </div>
+
+                    <div class="form-actions-compact">
+                        <button type="submit" class="submit-btn-btn" [disabled]="saleForm.invalid || isRecordingSale()">
+                            @if (isRecordingSale()) {
+                            Recording...
+                            } @else {
+                            Record Sale
+                            }
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</main>

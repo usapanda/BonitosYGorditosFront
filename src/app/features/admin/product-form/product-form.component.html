@@ -1,0 +1,82 @@
+<app-header></app-header>
+
+<main class="form-container">
+    <div class="container">
+        <div class="form-card">
+            <h1 class="form-title">{{ isEditMode() ? 'Edit Product' : 'Create New Product' }}</h1>
+
+            <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+                <!-- Name Field -->
+                <div class="form-group">
+                    <label for="name" class="form-label">Product Name *</label>
+                    <input type="text" id="name" formControlName="name" class="form-input"
+                        [class.error]="productForm.get('name')?.invalid && productForm.get('name')?.touched"
+                        placeholder="Enter product name" />
+                    @if (productForm.get('name')?.invalid && productForm.get('name')?.touched) {
+                    <span class="error-message">{{ getErrorMessage('name') }}</span>
+                    }
+                </div>
+
+                <!-- Description Field -->
+                <div class="form-group">
+                    <label for="description" class="form-label">Description *</label>
+                    <textarea id="description" formControlName="description" class="form-textarea"
+                        [class.error]="productForm.get('description')?.invalid && productForm.get('description')?.touched"
+                        placeholder="Enter product description" rows="4"></textarea>
+                    @if (productForm.get('description')?.invalid && productForm.get('description')?.touched) {
+                    <span class="error-message">{{ getErrorMessage('description') }}</span>
+                    }
+                </div>
+
+                <!-- Price and Stock Row -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="price" class="form-label">Price ($) *</label>
+                        <input type="number" id="price" formControlName="price" class="form-input"
+                            [class.error]="productForm.get('price')?.invalid && productForm.get('price')?.touched"
+                            placeholder="0.00" step="0.01" min="0" />
+                        @if (productForm.get('price')?.invalid && productForm.get('price')?.touched) {
+                        <span class="error-message">{{ getErrorMessage('price') }}</span>
+                        }
+                    </div>
+
+                    <div class="form-group">
+                        <label for="stock" class="form-label">Stock *</label>
+                        <input type="number" id="stock" formControlName="stock" class="form-input"
+                            [class.error]="productForm.get('stock')?.invalid && productForm.get('stock')?.touched"
+                            placeholder="0" min="0" />
+                        @if (productForm.get('stock')?.invalid && productForm.get('stock')?.touched) {
+                        <span class="error-message">{{ getErrorMessage('stock') }}</span>
+                        }
+                    </div>
+                </div>
+
+                <!-- Image URL Field -->
+                <div class="form-group">
+                    <label for="image" class="form-label">Image URL *</label>
+                    <input type="text" id="image" formControlName="image" class="form-input"
+                        [class.error]="productForm.get('image')?.invalid && productForm.get('image')?.touched"
+                        value="https://images.unsplash.com/photo-1690985210992-3a5f9e1aaaaf?w=400&h=400&fit=crop" />
+                    @if (productForm.get('image')?.invalid && productForm.get('image')?.touched) {
+                    <span class="error-message">{{ getErrorMessage('image') }}</span>
+                    }
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" (click)="onCancel()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
+                        @if (isSubmitting()) {
+                        <div class="btn-spinner"></div>
+                        Saving...
+                        } @else {
+                        {{ isEditMode() ? 'Update Product' : 'Create Product' }}
+                        }
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
